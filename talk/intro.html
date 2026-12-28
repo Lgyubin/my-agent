@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solar Quant — 발표 도입부</title>
+<style>
+  :root {
+    --bg: #0f1722;
+    --panel: #1a2533;
+    --panel-2: #141f2d;
+    --ink: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #60a5fa;
+    --line: #2a3a4e;
+    --now: #f59e0b;
+    --goal: #34d399;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans CJK KR", sans-serif;
+    font-size: 24px;
+    line-height: 1.5;
+    overflow: hidden;
+    word-break: keep-all;
+    line-break: strict;
+  }
+
+  main {
+    height: 100vh;
+    height: 100svh;
+    display: flex;
+    flex-direction: column;
+    padding: 28px 44px 20px;
+  }
+
+  header.intro-head {
+    flex: 0 0 auto;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 14px;
+    margin-bottom: 14px;
+  }
+
+  .eyebrow {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 0.08em;
+    margin-bottom: 6px;
+  }
+
+  h1.title {
+    font-size: 38px;
+    font-weight: 700;
+    line-height: 1.4;
+    letter-spacing: -0.02em;
+    margin-bottom: 6px;
+  }
+
+  .tagline {
+    font-size: 24px;
+    color: var(--muted);
+    line-height: 1.5;
+    max-width: 900px;
+  }
+
+  .main-grid {
+    flex: 1 1 auto;
+    display: grid;
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.30fr);
+    gap: 20px;
+    min-height: 0;
+    margin-top: 2px;
+  }
+
+  .col {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-height: 0;
+  }
+
+  .card {
+    flex: 1 1 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    border: 1px solid var(--line);
+    background: var(--panel);
+    border-radius: 10px;
+    padding: 18px 22px;
+  }
+
+  .card h2 {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 10px;
+    letter-spacing: 0.03em;
+    line-height: 1.4;
+  }
+
+  .card p {
+    font-size: 24px;
+    line-height: 1.55;
+    color: var(--ink);
+    margin-bottom: 6px;
+  }
+
+  .card p:last-child {
+    margin-bottom: 0;
+  }
+
+  .strong {
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .numbers {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 0;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--panel-2);
+    padding: 14px 18px 10px;
+  }
+
+  .numbers h2 {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 8px;
+    letter-spacing: 0.03em;
+    line-height: 1.4;
+  }
+
+  .table-outer {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    font-size: 22px;
+    line-height: 1.35;
+  }
+
+  colgroup col:nth-child(1) { width: 20%; }
+  colgroup col:nth-child(2) { width: 30%; }
+  colgroup col:nth-child(3) { width: 50%; }
+
+  th, td {
+    padding: 10px 14px;
+    border-top: 1px solid var(--line);
+    text-align: left;
+    vertical-align: top;
+    word-break: keep-all;
+    line-break: strict;
+  }
+
+  thead th {
+    background: var(--panel);
+    border-top: 0;
+    border-bottom: 2px solid var(--line);
+    font-size: inherit;
+    font-weight: 700;
+    color: var(--muted);
+    letter-spacing: 0.04em;
+  }
+
+  tbody th {
+    background: var(--panel);
+    font-weight: 700;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+
+  tbody tr:nth-child(even) td {
+    background: rgba(255, 255, 255, 0.02);
+  }
+
+  td.now {
+    color: var(--now);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  td.target {
+    color: var(--goal);
+    font-weight: 700;
+  }
+
+  .sub {
+    display: block;
+    margin-top: 3px;
+    font-weight: 400;
+    color: var(--muted);
+    font-size: 22px;
+    line-height: 1.4;
+  }
+
+  .arrow {
+    color: var(--muted);
+    font-weight: 700;
+    margin: 0 4px;
+  }
+
+  footer.intro-foot {
+    flex: 0 0 auto;
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+    font-size: 24px;
+    color: var(--muted);
+    text-align: center;
+    letter-spacing: 0.02em;
+    line-height: 1.4;
+  }
+</style>
+</head>
+<body>
+<main>
+  <header class="intro-head">
+    <p class="eyebrow">Solar Quant · 발표 도입</p>
+    <h1 class="title">공개 재무제표·공시·시세를 비교해<br>투자 후보를 10분 안에 추려주는 에이전트</h1>
+    <p class="tagline">개인 투자자를 위한 종목 탐색 서비스예요. 어느 기업부터 볼지 정하는 데 드는 시간을 줄이는 것이 목표예요.</p>
+  </header>
+
+  <div class="main-grid">
+    <div class="col">
+      <div class="card">
+        <h2>누가 쓰나요?</h2>
+        <p>공개 재무제표·공시·시세를 직접 읽으며 투자할 기업을 고르는 <span class="strong">개인 투자자</span>예요.</p>
+        <p>전직 마케터 <span class="strong">이규빈</span>이 만들고 쓰는 서비스예요.</p>
+      </div>
+
+      <div class="card">
+        <h2>지금 불편한 점</h2>
+        <p>어느 기업부터 볼지 정하려면 공시에서 이익을 찾고, 시세를 확인한 뒤 다른 기업과 비교해야 해요.</p>
+        <p>이 과정을 직접 하면 <span class="strong">한 번에 약 30분</span>이 걸려요.</p>
+        <p>반복되는 자료 수집과 비교를 맡아 <span class="strong">10분 안에 검토할 후보를 좁히는 것</span>이 목표예요.</p>
+      </div>
+    </div>
+
+    <div class="col">
+      <div class="numbers">
+        <h2>바뀌는 숫자 — 성공 기준</h2>
+        <div class="table-outer">
+          <table>
+            <colgroup>
+              <col>
+              <col>
+              <col>
+            </colgroup>
+            <thead>
+              <tr>
+                <th scope="col">지표</th>
+                <th scope="col">지금 값</th>
+                <th scope="col">목표 값 · 재는 방법</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">종목 탐색 시간</th>
+                <td class="now">약 30분<span class="sub">직접 탐색</span></td>
+                <td><span class="target">10분 이내</span>
+                  <span class="sub">같은 기업군과 기준일로 비교해요. 직접 찾을 때는 자료 탐색부터 후보 목록까지, 서비스에서는 START를 눌러 TOP 5가 보일 때까지 재요.</span>
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">후보 비교 항목</th>
+                <td class="now">아직</td>
+                <td><span class="target">후보마다 재무지표 3개 + 종합점수 1개</span>
+                  <span class="sub">상위 후보마다 이익수익률·수익성·현금창출력과 종합점수가 한 화면에 모두 보이는지 세어 봐요.</span>
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">점수 계산 근거</th>
+                <td class="now">아직</td>
+                <td><span class="target">지표 3개 모두 재계산 가능</span>
+                  <span class="sub">같은 기준일의 재무제표와 시세로 각 비율을 다시 계산하고, 지표별 기여도를 더해 종합점수와 대조해요.</span>
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">공시 근거 확인</th>
+                <td class="now">아직</td>
+                <td><span class="target">원문 연결 누락 0건</span>
+                  <span class="sub">‘원문 근거 확인’으로 표시된 사건마다 해당 기업의 공시 문단이나 표를 확인할 수 있는지 확인해요. 확인 대상이 없으면 ‘해당 없음’으로 기록해요.</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="intro-foot">
+    topic.html 6번 성공 기준 · topic.html에 없는 수치는 ‘아직’으로 두었어요.
+  </footer>
+</main>
+</body>
+</html>
