@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>나다화학 매수 검토 기록 · 주식 가계부</title>
+<style>
+  :root {
+    --paper: #f1ebdc;
+    --sheet: #fffdf7;
+    --ink: #1d2a33;
+    --muted: #6b6558;
+    --line: #d3c9b4;
+    --line-strong: #b7ab94;
+    --accent: #174b63;
+    --accent-soft: #e3ebef;
+    --red: #a83a2c;
+    --red-soft: #f6e4df;
+    --blue: #2b5d7a;
+    --blue-soft: #e2ebf0;
+    --gray-soft: #ece7dc;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 28px 18px 56px;
+    background-color: var(--paper);
+    background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 31px, rgba(23, 75, 99, 0.055) 31px, rgba(23, 75, 99, 0.055) 32px);
+    color: var(--ink);
+    font-family: "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
+    font-size: 16px;
+    line-height: 1.65;
+    word-break: keep-all;
+  }
+  main { max-width: 1120px; margin: 0 auto; }
+  .sheet {
+    position: relative;
+    background: var(--sheet);
+    border: 1px solid var(--line-strong);
+    box-shadow: 0 2px 0 rgba(29, 42, 51, 0.06), 0 18px 40px rgba(29, 42, 51, 0.09);
+  }
+  .sheet::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 8px;
+    background: repeating-linear-gradient(90deg, var(--accent) 0 18px, transparent 18px 36px);
+    opacity: 0.85;
+  }
+  .ledger-head {
+    position: relative;
+    padding: 26px 30px 22px;
+    border-bottom: 3px double var(--line-strong);
+  }
+  .head-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+  .eyebrow {
+    margin: 0;
+    color: var(--accent);
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+  }
+  .stamp {
+    flex: 0 0 auto;
+    width: 86px;
+    height: 86px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 3px solid var(--red);
+    border-radius: 50%;
+    color: var(--red);
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-align: center;
+    transform: rotate(-8deg);
+    opacity: 0.9;
+  }
+  .stamp.stamp-observe { border-color: var(--blue); color: var(--blue); }
+  .stamp.stamp-hold { border-color: #8b8474; color: #6d675b; }
+  h1 {
+    margin: 10px 0 6px;
+    font-family: "Batang", "Nanum Myeongjo", "Apple SD Gothic Neo", serif;
+    font-size: 33px;
+    line-height: 1.3;
+  }
+  .meta { margin: 0; color: var(--muted); font-size: 14px; }
+  .ledger-note {
+    margin: 12px 0 0;
+    padding-left: 10px;
+    border-left: 3px solid var(--line-strong);
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .section { padding: 24px 30px 8px; }
+  .section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .section-head h2 {
+    margin: 0;
+    font-family: "Batang", "Nanum Myeongjo", "Apple SD Gothic Neo", serif;
+    font-size: 22px;
+    line-height: 1.35;
+  }
+  .section-note { margin: 4px 0 0; color: var(--muted); font-size: 13.5px; }
+  .ledger-mark {
+    flex: 0 0 auto;
+    padding: 4px 10px;
+    border: 1px solid var(--line);
+    background: #f7f2e6;
+    color: var(--muted);
+    font-size: 12.5px;
+    white-space: nowrap;
+  }
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 10px;
+    margin: 0;
+  }
+  .card {
+    padding: 14px 16px;
+    border: 1px solid var(--line);
+    background: #f7f2e6;
+  }
+  .card-label { margin: 0 0 4px; color: var(--muted); font-size: 12px; font-weight: 700; }
+  .card-value {
+    margin: 0;
+    font-size: 23px;
+    font-weight: 700;
+    line-height: 1.35;
+    font-variant-numeric: tabular-nums;
+  }
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 10px;
+    margin-top: 14px;
+  }
+  .summary-box {
+    padding: 14px 16px;
+    border: 1px solid var(--line);
+    background: #fff;
+  }
+  .summary-box h3 {
+    margin: 0 0 8px;
+    color: var(--accent);
+    font-size: 14px;
+  }
+  .summary-box p { margin: 4px 0; font-size: 14px; }
+  .candidate {
+    margin: 16px 0 0;
+    border: 1px solid var(--line-strong);
+    background: #fffdf7;
+  }
+  .candidate-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--line-strong);
+    background: #efe7d6;
+  }
+  .candidate-head h3 {
+    margin: 0;
+    font-family: "Batang", "Nanum Myeongjo", "Apple SD Gothic Neo", serif;
+    font-size: 21px;
+    line-height: 1.35;
+  }
+  .candidate-head p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+  .candidate-body { padding: 20px; }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border: 1px solid;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .pill-review { border-color: #d9b3aa; background: var(--red-soft); color: var(--red); }
+  .pill-observe { border-color: #b9cbd6; background: var(--blue-soft); color: var(--blue); }
+  .pill-hold { border-color: #c9c0ae; background: var(--gray-soft); color: #5a5448; }
+  .pill-exclude { border-color: #d9b3aa; background: #f2ddd9; color: #7a2a22; }
+  .value-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 10px;
+  }
+  .value {
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    background: #f7f2e6;
+  }
+  .value span { display: block; color: var(--muted); font-size: 12px; }
+  .value strong {
+    display: block;
+    margin-top: 3px;
+    font-size: 19px;
+    line-height: 1.4;
+    font-variant-numeric: tabular-nums;
+  }
+  .margin-line {
+    margin: 18px 0 0;
+    padding: 10px 12px;
+    border-left: 5px solid var(--red);
+    background: #fbf3e9;
+    font-size: 20px;
+    font-weight: 700;
+  }
+  .margin-line.observe { border-left-color: var(--blue); background: #eef4f7; }
+  .sensitivity { margin: 8px 0 0; color: var(--muted); font-size: 13.5px; }
+  .candidate h3 {
+    margin: 22px 0 8px;
+    font-size: 16px;
+  }
+  ul.assumptions { margin: 0; padding-left: 20px; }
+  ul.assumptions li { margin: 4px 0; }
+  dl.facts {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 6px 16px;
+    margin: 0;
+    font-size: 14px;
+  }
+  dl.facts dt { font-weight: 700; }
+  dl.facts dd { margin: 0; }
+  .recompute {
+    margin-top: 18px;
+    padding: 14px 16px;
+    border: 1px solid var(--line);
+    background: #f7f2e6;
+    font-size: 13.5px;
+    overflow-x: auto;
+  }
+  .recompute table {
+    width: 100%;
+    margin-top: 8px;
+    border-collapse: collapse;
+  }
+  .recompute th, .recompute td {
+    padding: 6px 8px;
+    border-top: 1px solid var(--line);
+    text-align: left;
+  }
+  .recompute thead th {
+    color: var(--muted);
+    font-size: 12.5px;
+  }
+  .recompute th:nth-child(n + 2), .recompute td:nth-child(n + 2) {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .recompute p { margin: 8px 0 0; }
+  .ok { color: #1b6b45; font-weight: 700; }
+  .none {
+    margin: 16px 0 0;
+    padding: 18px 20px;
+    border: 1px solid var(--line-strong);
+    background: #f7f2e6;
+  }
+  .none strong { display: block; font-size: 18px; }
+  .none p { margin: 8px 0 0; }
+  footer {
+    margin-top: 24px;
+    padding: 18px 30px 24px;
+    border-top: 1px solid var(--line-strong);
+    color: var(--muted);
+    font-size: 13px;
+  }
+  @media (max-width: 720px) {
+    body { padding: 14px 10px 40px; }
+    .sheet { border-left: 0; border-right: 0; }
+    .ledger-head { padding: 22px 20px 18px; }
+    .stamp { width: 68px; height: 68px; font-size: 17px; }
+    h1 { font-size: 26px; padding-right: 76px; }
+    .section { padding: 20px 20px 6px; }
+    .candidate-head { flex-direction: column; }
+    .candidate-body { padding: 16px; }
+    .recompute table { font-size: 12.5px; }
+    footer { padding: 16px 20px 22px; }
+  }
+  @media (max-width: 480px) {
+    h1 { font-size: 23px; }
+    .value-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .cards { grid-template-columns: 1fr 1fr; }
+    .section-head { align-items: flex-start; flex-direction: column; }
+    .ledger-mark { white-space: normal; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <div class="sheet">
+    <header class="ledger-head">
+      <div class="head-top">
+        <p class="eyebrow">결과 화면 · 가계부 기록</p>
+        <div class="stamp" id="stamp">검토</div>
+      </div>
+      <h1 id="pageTitle">나다화학 매수 검토 기록</h1>
+      <p class="meta">기준선 <span id="threshold">30</span>% · 기준일 <span id="asOf">2026-12-22</span> · 출처 <span id="source">모의 공시</span> · 장부 번호 <span id="ledgerNo">000002</span></p>
+      <p class="ledger-note">이 화면은 공개 자료 기준의 참고용 기록이에요. 실제 주문이나 투자 판단을 대신하지 않아요.</p>
+    </header>
+
+    <section class="section" aria-labelledby="summary-title">
+      <div class="section-head">
+        <div>
+          <h2 id="summary-title">장부 요약</h2>
+          <p class="section-note">이번 입력에서 남은 후보와 상태를 한눈에 정리했어요.</p>
+        </div>
+        <span class="ledger-mark">12월 23일 마감</span>
+      </div>
+      <div class="cards" id="summaryCards"></div>
+      <div class="summary-grid">
+        <div class="summary-box">
+          <h3>시장별</h3>
+          <div id="marketSummary"></div>
+        </div>
+        <div class="summary-box">
+          <h3>재무 분류</h3>
+          <div id="classSummary"></div>
+        </div>
+        <div class="summary-box">
+          <h3>적격·제외·보류</h3>
+          <div id="stageSummary"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="review-title">
+      <div class="section-head">
+        <div>
+          <h2 id="review-title">매수 검토 후보</h2>
+          <p class="section-note">30% 기준선을 넘거나 검토할 만한 후보를 모았어요.</p>
+        </div>
+        <span class="ledger-mark" id="reviewCount">검토 1</span>
+      </div>
+      <div id="verdict"></div>
+    </section>
+
+    <section class="section" aria-labelledby="analysis-title">
+      <div class="section-head">
+        <div>
+          <h2 id="analysis-title">분석 후보</h2>
+          <p class="section-note">입력에 들어온 후보 전체를 상세 기록으로 남겨요.</p>
+        </div>
+        <span class="ledger-mark" id="analysisCount">분석 후보 1</span>
+      </div>
+      <div id="candidateList"></div>
+    </section>
+
+    <footer>
+      <p>이 결과는 공개 자료 기준의 참고용이며, 투자 판단과 책임은 사용자에게 있어요. 실제 주문·집행은 하지 않아요. 계산은 정상화 이익 × 배수 시나리오의 단순화 모델이에요.</p>
+    </footer>
+  </div>
+</main>
+
+<script>
+const DATA = {
+  generatedAt: "Wed Dec 23 11:48:34 2026",
+  threshold: 30,
+  criteria: ["draft.md 3~5단계", "tests/schema.json"],
+  dataInput: "normalized-2.json",
+  input: "stage12-2.json",
+  candidates: [
+    {
+      code: "000002",
+      name: "나다화학",
+      market: "KOSPI",
+      sector: "화학",
+      price: 30000,
+      eps: 5200,
+      multiple: 15,
+      moat: 4,
+      finClass: "A",
+      audit: "적정",
+      status: "정상",
+      liquidity: "충분",
+      complete: 1,
+      cf: 0.8,
+      bf: 1,
+      of: 1.2,
+      targetOrder: 5000000,
+      avgTradingValue: 300000000,
+      risks: "원료가 변동; 수출 규제",
+      source: "모의 공시",
+      asOf: "2026-12-22",
+      valuationModel: "정상화 이익 × 배수",
+      conservative: 62400,
+      base: 78000,
+      optimistic: 93600,
+      margin: "51.9231",
+      sensitivityDown: 56160,
+      sensitivityUp: 68640,
+      assumptions: [
+        "정상화 이익 5200 × 배수 15 × 보수 시나리오 0.8",
+        "기준 시나리오 배수 1, 낙관 시나리오 배수 1.2",
+        "기준일 2026-12-22, 출처 모의 공시"
+      ],
+      status: "검토",
+      conclusion: "안전마진 51.92%로 30% 기준선 통과 — 검토",
+      recomputeCheck: {
+        changedAssumption: "EPS -10% (5200 → 4680)",
+        consistent: 1,
+        original: {
+          conservative: 62400,
+          base: 78000,
+          optimistic: 93600,
+          margin: "51.9231"
+        },
+        next: {
+          conservative: 56160,
+          base: 70200,
+          optimistic: 84240,
+          margin: "46.5812"
+        }
+      },
+      stages: { "0": "통과", "1": "통과", "2": "통과" },
+      recordReason: ""
+    }
+  ],
+  summary: {
+    candidateCount: 1,
+    statusCounts: { "검토": 1 },
+    allFieldsPresent: 1
+  },
+  stageStats: {
+    "0": { total: 1, passed: 1, held: 0, excluded: 0 },
+    "1": { input: 1, passed: 1, held: 0, excluded: 0 },
+    "2": { input: 1, passed: 1, held: 0, excluded: 0 }
+  }
+};
+
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined && text !== null) node.textContent = text;
+  return node;
+}
+
+function fmtWon(value) {
+  if (value === undefined || value === null || value === '') return '-';
+  const n = Number(value);
+  if (!isFinite(n)) return String(value);
+  return Math.round(n).toLocaleString('ko-KR') + '원';
+}
+
+function fmtNum(value) {
+  if (value === undefined || value === null || value === '') return '-';
+  const n = Number(value);
+  if (!isFinite(n)) return String(value);
+  return n.toLocaleString('ko-KR');
+}
+
+function fmtMargin(value) {
+  if (value === undefined || value === null || value === '') return '-';
+  const n = Number(value);
+  if (!isFinite(n)) return String(value) + '%';
+  return n.toFixed(4) + '%';
+}
+
+function counts(list, key) {
+  const map = {};
+  list.forEach(function (item) {
+    const k = item[key] || '미분류';
+    map[k] = (map[k] || 0) + 1;
+  });
+  return Object.keys(map).sort().map(function (k) {
+    return k + ' ' + map[k];
+  }).join(' · ') || '-';
+}
+
+function statusPill(status) {
+  const map = {
+    '검토': ['pill-review', '검토'],
+    '관찰': ['pill-observe', '관찰'],
+    '보류': ['pill-hold', '보류'],
+    '평가 불가': ['pill-hold', '평가 불가'],
+    '제외': ['pill-exclude', '제외']
+  };
+  const pair = map[status] || ['pill-hold', status || '-'];
+  return el('span', pair[0], pair[1]);
+}
+
+function stageText(c) {
+  if (!c.stages) return '-';
+  return '0~2단계 ' + c.stages['0'] + '/' + c.stages['1'] + '/' + c.stages['2'];
+}
+
+function valueBox(label, value) {
+  const box = el('div', 'value');
+  box.appendChild(el('span', null, label));
+  box.appendChild(el('strong', null, value));
+  return box;
+}
+
+function addFact(dl, label, value) {
+  dl.appendChild(el('dt', null, label));
+  dl.appendChild(el('dd', null, value));
+}
+
+function candidateCard(c) {
+  const wrap = el('article', 'candidate');
+  const head = el('div', 'candidate-head');
+  const main = el('div', null);
+  main.appendChild(el('h3', null, c.code + ' ' + c.name));
+  main.appendChild(el('p', null, (c.market || '-') + ' · ' + (c.sector || '-') + ' · 재무 분류 ' + (c.finClass || '-') + ' · ' + stageText(c)));
+  head.appendChild(main);
+  head.appendChild(statusPill(c.status));
+  wrap.appendChild(head);
+
+  const body = el('div', 'candidate-body');
+  const values = el('div', 'value-grid');
+  values.appendChild(valueBox('보수적 가치', fmtWon(c.conservative)));
+  values.appendChild(valueBox('기준 가치', fmtWon(c.base)));
+  values.appendChild(valueBox('낙관 가치', fmtWon(c.optimistic)));
+  values.appendChild(valueBox('안전마진', fmtMargin(c.margin)));
+  values.appendChild(valueBox('민감도(보수 ±10%)', fmtWon(c.sensitivityDown) + ' ~ ' + fmtWon(c.sensitivityUp)));
+  values.appendChild(valueBox('기준 주가', fmtWon(c.price)));
+  body.appendChild(values);
+
+  const marginClass = c.status === '관찰' ? 'margin-line observe' : 'margin-line';
+  body.appendChild(el('p', marginClass, '안전마진 ' + fmtMargin(c.margin)));
+  body.appendChild(el('p', 'sensitivity', '기준 주가 ' + fmtWon(c.price) + ' · ' + (c.valuationModel || '-')));
+
+  body.appendChild(el('h3', null, '핵심 가정 3개'));
+  const assumptions = el('ul', 'assumptions');
+  (c.assumptions || []).forEach(function (text) {
+    assumptions.appendChild(el('li', null, text));
+  });
+  body.appendChild(assumptions);
+
+  body.appendChild(el('h3', null, '근거와 출처'));
+  const facts = document.createElement('dl');
+  facts.className = 'facts';
+  addFact(facts, '리스크', c.risks || '-');
+  addFact(facts, '출처·기준일', (c.source || '-') + ' · ' + (c.asOf || '-'));
+  addFact(facts, '재무 분류·단계', (c.finClass || '-') + ' · ' + stageText(c));
+  addFact(facts, '기본 수치', 'EPS ' + fmtNum(c.eps) + ' · 배수 ' + fmtNum(c.multiple) + ' · 해자 ' + fmtNum(c.moat) + ' / ' + (c.audit || '-') + ' · 유동성 ' + (c.liquidity || '-'));
+  addFact(facts, '주문·유동성', '목표 주문 ' + fmtWon(c.targetOrder) + ' · 평균 거래대금 ' + fmtWon(c.avgTradingValue));
+  addFact(facts, '결론', c.conclusion || '-');
+  addFact(facts, '재검토 조건', '보수적 가치가 기준 주가 아래로 내려가거나 EPS·배수 가정이 크게 바뀌면 재검토해요.');
+  body.appendChild(facts);
+
+  const rc = c.recomputeCheck || {};
+  const recompute = el('div', 'recompute');
+  recompute.appendChild(el('strong', null, '가정 변경 후 재계산'));
+  recompute.appendChild(el('p', null, rc.changedAssumption || '-'));
+  const table = document.createElement('table');
+  table.setAttribute('aria-label', '가정 변경 후 재계산 비교');
+  const thead = document.createElement('thead');
+  const headRow = document.createElement('tr');
+  ['구분', '보수적 가치', '기준 가치', '낙관 가치', '마진'].forEach(function (label) {
+    headRow.appendChild(el('th', null, label));
+  });
+  thead.appendChild(headRow);
+  table.appendChild(thead);
+
+  const tbody = document.createElement('tbody');
+  [['기존', rc.original], ['변경 후', rc.next]].forEach(function (pair) {
+    const tr = document.createElement('tr');
+    tr.appendChild(el('td', null, pair[0]));
+    ['conservative', 'base', 'optimistic', 'margin'].forEach(function (key) {
+      const value = pair[1] && pair[1][key];
+      tr.appendChild(el('td', null, key === 'margin' ? fmtMargin(value) : fmtWon(value)));
+    });
+    tbody.appendChild(tr);
+  });
+  table.appendChild(tbody);
+  recompute.appendChild(table);
+  recompute.appendChild(el('p', null, '계산 일치: ' + (rc.consistent ? '예' : '아니오')));
+  body.appendChild(recompute);
+
+  wrap.appendChild(body);
+  return wrap;
+}
+
+function stageCounts(list, stage) {
+  const passed = list.filter(function (c) {
+    return c.stages && c.stages[stage] === '통과';
+  }).length;
+  const held = list.filter(function (c) {
+    return c.stages && c.stages[stage] === '보류';
+  }).length;
+  const excluded = list.filter(function (c) {
+    return c.stages && c.stages[stage] === '제외';
+  }).length;
+  return { passed: passed, held: held, excluded: excluded };
+}
+
+function closestCandidate(list) {
+  return list.slice().sort(function (a, b) {
+    return Number(b.margin || 0) - Number(a.margin || 0);
+  })[0];
+}
+
+function render() {
+  const candidates = DATA.candidates || [];
+  const review = candidates.filter(function (c) { return c.status === '검토'; });
+  const closest = candidates.length ? closestCandidate(candidates) : null;
+
+  document.getElementById('pageTitle').textContent = review.length
+    ? (review[0].name + ' 매수 검토 기록')
+    : '현재 조건에서는 매수 검토 후보 없음';
+  document.title = (review.length ? review[0].name + ' 매수 검토 기록' : '매수 검토 후보 없음') + ' · 주식 가계부';
+
+  const first = candidates[0];
+  document.getElementById('threshold').textContent = DATA.threshold;
+  document.getElementById('asOf').textContent = first && first.asOf ? first.asOf : '-';
+  document.getElementById('source').textContent = first && first.source ? first.source : '-';
+  document.getElementById('ledgerNo').textContent = first ? first.code : '-';
+
+  const stamp = document.getElementById('stamp');
+  const stampStatus = review.length ? review[0].status : (closest ? closest.status : '-');
+  stamp.textContent = stampStatus;
+  stamp.className = 'stamp ' + (stampStatus === '관찰' ? 'stamp-observe' : stampStatus === '보류' || stampStatus === '평가 불가' ? 'stamp-hold' : '');
+
+  const statusText = Object.keys(DATA.summary.statusCounts || {}).map(function (k) {
+    return k + ' ' + DATA.summary.statusCounts[k];
+  }).join(' · ') || '-';
+
+  const cards = [
+    ['분석 후보', String(candidates.length)],
+    ['매수 검토', String(review.length)],
+    ['상태', statusText],
+    ['매수 검토 기준선', DATA.threshold + '%']
+  ];
+  const cardBox = document.getElementById('summaryCards');
+  cards.forEach(function (pair) {
+    const card = el('div', 'card');
+    card.appendChild(el('p', 'card-label', pair[0]));
+    card.appendChild(el('p', 'card-value', pair[1]));
+    cardBox.appendChild(card);
+  });
+
+  document.getElementById('marketSummary').textContent = counts(candidates, 'market');
+  document.getElementById('classSummary').textContent = counts(candidates, 'finClass');
+
+  const stageBox = document.getElementById('stageSummary');
+  const s0 = stageCounts(candidates, '0');
+  const s1 = stageCounts(candidates, '1');
+  const s2 = stageCounts(candidates, '2');
+  const allPassed = candidates.filter(function (c) {
+    return c.stages && c.stages['0'] === '통과' && c.stages['1'] === '통과' && c.stages['2'] === '통과';
+  }).length;
+  const anyExcluded = candidates.filter(function (c) {
+    return c.stages && (c.stages['1'] === '제외' || c.stages['2'] === '제외');
+  }).length;
+  const anyHeld = candidates.filter(function (c) {
+    return c.stages && (c.stages['1'] === '보류' || c.stages['2'] === '보류');
+  }).length;
+
+  stageBox.appendChild(el('p', null, '0단계 통과 ' + s0.passed + ' · 보류 ' + s0.held + ' · 제외 ' + s0.excluded));
+  stageBox.appendChild(el('p', null, '1단계 통과 ' + s1.passed + ' · 보류 ' + s1.held + ' · 제외 ' + s1.excluded));
+  stageBox.appendChild(el('p', null, '2단계 통과 ' + s2.passed + ' · 보류 ' + s2.held + ' · 제외 ' + s2.excluded));
+  stageBox.appendChild(el('p', null, '0~2단계 통과 ' + allPassed + ' / ' + candidates.length));
+  stageBox.appendChild(el('p', null, '제외 ' + anyExcluded + ' · 보류 ' + anyHeld));
+
+  document.getElementById('reviewCount').textContent = '검토 ' + review.length;
+  document.getElementById('analysisCount').textContent = '분석 후보 ' + candidates.length;
+
+  const verdict = document.getElementById('verdict');
+  if (review.length === 0) {
+    const box = el('div', 'none');
+    box.appendChild(el('strong', null, '현재 조건에서는 매수 검토 후보 없음'));
+    if (closest) {
+      box.appendChild(el('p', null, '가장 가까운 후보: ' + closest.code + ' ' + closest.name + ' — ' + (closest.conclusion || '기준선 미달')));
+    } else {
+      box.appendChild(el('p', null, '분석 가능한 후보가 없어요. 입력 데이터를 확인해 주세요.'));
+    }
+    verdict.appendChild(box);
+  } else {
+    review.forEach(function (c) { verdict.appendChild(candidateCard(c)); });
+  }
+
+  const list = document.getElementById('candidateList');
+  if (candidates.length === 0) {
+    list.appendChild(el('p', null, '분석 후보가 없어요.'));
+  } else {
+    candidates.forEach(function (c) { list.appendChild(candidateCard(c)); });
+  }
+}
+
+render();
+</script>
+</body>
+</html>
