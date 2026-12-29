@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>주식 종목 선정 루틴 현황판 (Day 2~6)</title>
+<style>
+  :root {
+    --ink: #1b2430;
+    --muted: #5b6774;
+    --line: #d8dee6;
+    --soft: #f4f6f9;
+    --accent: #1f5f8b;
+    --ok: #1b6b45;
+    --ok-bg: #e7f3ec;
+    --todo: #6b5420;
+    --todo-bg: #f6f0e2;
+    --pending: #4b5563;
+    --pending-bg: #e9edf2;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    padding: 32px 24px 64px;
+    background: #ffffff;
+    color: var(--ink);
+    font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+    font-size: 16px;
+    line-height: 1.7;
+    word-break: keep-all;
+    line-break: strict;
+  }
+
+  main {
+    max-width: 1080px;
+    margin: 0 auto;
+  }
+
+  header.page {
+    margin: 0 0 8px;
+    padding: 0 0 24px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .eyebrow {
+    margin: 0 0 10px;
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: var(--accent);
+  }
+
+  h1 {
+    margin: 0 0 12px;
+    font-size: 32px;
+    line-height: 1.3;
+  }
+
+  .summary {
+    margin: 0;
+    max-width: 860px;
+    font-size: 16.5px;
+    line-height: 1.7;
+    color: #394552;
+  }
+
+  .meta {
+    margin: 14px 0 0;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .layout {
+    display: grid;
+    grid-template-columns: 232px minmax(0, 1fr);
+    gap: 36px;
+    align-items: start;
+    margin-top: 26px;
+  }
+
+  .tablist {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .tab {
+    appearance: none;
+    border: 0;
+    border-left: 3px solid transparent;
+    border-radius: 0;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.5;
+    text-align: left;
+    padding: 12px 14px;
+    cursor: pointer;
+  }
+
+  .tab:hover {
+    background: var(--soft);
+    color: var(--ink);
+  }
+
+  .tab[aria-selected="true"] {
+    background: var(--soft);
+    border-left-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .tab:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+
+  .tabpanels {
+    min-width: 0;
+  }
+
+  .tabpanel {
+    margin: 0;
+    padding: 26px 0 0;
+    border-top: 1px solid var(--line);
+    min-width: 0;
+  }
+
+  .tabpanel[hidden] {
+    display: none;
+  }
+
+  h2 {
+    margin: 0 0 14px;
+    font-size: 21px;
+    line-height: 1.4;
+  }
+
+  h2 .num {
+    color: var(--accent);
+    font-weight: 700;
+    margin-right: 8px;
+  }
+
+  p { margin: 10px 0; }
+
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin: 16px 0 0;
+  }
+
+  .card {
+    border: 1px solid var(--line);
+    background: #fbfcfd;
+    padding: 16px 18px;
+  }
+
+  .card-label {
+    margin: 0 0 4px;
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+  }
+
+  .card-value {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+
+  .table-wrap {
+    margin-top: 16px;
+    overflow-x: auto;
+    border: 1px solid var(--line);
+  }
+
+  table {
+    width: 100%;
+    min-width: 0;
+    border-collapse: collapse;
+    font-size: 14px;
+    background: #ffffff;
+  }
+
+  caption {
+    caption-side: top;
+    text-align: left;
+    font-size: 13px;
+    color: var(--muted);
+    padding: 0 0 12px;
+  }
+
+  th, td {
+    border: 0;
+    border-top: 1px solid var(--line);
+    padding: 12px 16px;
+    text-align: left;
+    vertical-align: top;
+    word-break: keep-all;
+    line-break: strict;
+  }
+
+  td.num,
+  th.num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  thead th {
+    background: var(--soft);
+    color: var(--ink);
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    border-top: 0;
+    border-bottom: 2px solid #c9d2dc;
+  }
+
+  tbody th {
+    background: #fbfcfd;
+    font-weight: 700;
+  }
+
+  tbody tr:nth-child(even) td {
+    background: #fafbfc;
+  }
+
+  tbody tr:last-child th,
+  tbody tr:last-child td {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .pill {
+    display: inline-block;
+    padding: 3px 10px;
+    font-size: 12.5px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .pill-ok {
+    color: var(--ok);
+    background: var(--ok-bg);
+  }
+
+  .pill-todo {
+    color: var(--todo);
+    background: var(--todo-bg);
+  }
+
+  .pill-pending {
+    color: var(--pending);
+    background: var(--pending-bg);
+  }
+
+  .plain {
+    margin: 16px 0 0;
+    padding: 0;
+    list-style: none;
+    border: 1px solid var(--line);
+  }
+
+  .plain li {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    margin: 0;
+    padding: 14px 18px;
+    border-top: 1px solid var(--line);
+  }
+
+  .plain li:first-child {
+    border-top: 0;
+  }
+
+  .plain .k {
+    min-width: 11em;
+    font-weight: 700;
+  }
+
+  .plain .v {
+    color: var(--muted);
+  }
+
+  .links {
+    margin: 16px 0 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 12px;
+  }
+
+  .links li {
+    margin: 0;
+    padding: 16px 18px;
+    border: 1px solid var(--line);
+    background: #fbfcfd;
+  }
+
+  .links a {
+    color: var(--accent);
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .links .desc {
+    display: block;
+    margin-top: 4px;
+    font-size: 13.5px;
+    color: var(--muted);
+  }
+
+  .foot {
+    margin: 36px 0 0;
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  @media (max-width: 900px) {
+    body { padding: 24px 16px 48px; }
+    h1 { font-size: 26px; }
+    .summary { font-size: 15.5px; }
+    .layout {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 14px;
+      margin-top: 20px;
+    }
+    .tablist {
+      flex-direction: row;
+      gap: 6px;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scrollbar-width: thin;
+      padding: 0 0 6px;
+      margin: 0 -4px;
+      scroll-snap-type: x proximity;
+    }
+    .tab {
+      flex: 0 0 auto;
+      white-space: nowrap;
+      border-left: 0;
+      border-top: 3px solid transparent;
+      border-radius: 999px;
+      padding: 9px 14px;
+      scroll-snap-align: start;
+    }
+    .tab[aria-selected="true"] {
+      border-left: 0;
+      border-top-color: var(--accent);
+    }
+    .tab:focus-visible {
+      outline-offset: 2px;
+    }
+    .tabpanel {
+      padding: 20px 0 0;
+    }
+    .cards { grid-template-columns: 1fr; }
+  }
+
+  @media (max-width: 640px) {
+    table, thead, tbody, tr, th, td { display: block; }
+    thead { display: none; }
+    tr {
+      border: 1px solid var(--line);
+      margin: 0 0 12px;
+      background: #ffffff;
+    }
+    tr:last-child { margin-bottom: 0; }
+    tbody th {
+      background: var(--soft);
+      border: 0;
+      padding: 14px 16px;
+    }
+    td {
+      border: 0;
+      border-top: 1px solid var(--line);
+      padding: 12px 16px;
+    }
+    tbody tr:nth-child(even) td { background: transparent; }
+    td[data-label]::before {
+      content: attr(data-label);
+      display: block;
+      margin-bottom: 2px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    td.num { text-align: right; }
+    .plain li { padding: 14px 16px; }
+    .plain .k { min-width: 0; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header class="page">
+    <p class="eyebrow">Day 2~6 현황판</p>
+    <h1>주식 종목 선정 루틴 현황판</h1>
+    <p class="summary">0~2단계와 3~5단계는 클릭 시 계산 흐름으로 구현되어 있어요. V2에서 KRX 4/4·DART 3개년 실제 수집, 20개사 통합(최종 보류 9·제외 11), 5개사 3/5 제외 일치, 회귀 시험 99/99, KOSPI 50개 프로토타입 최종 분류를 마쳤고, 2026-12-28(Day 5) GitHub 업로드와 발표 준비를 진행했어요. 2026-12-29(Day 6·오늘)에는 V4 엔진으로 41개사 전체 평가·보류 0·제외 0 확정, TOP 5(1위 대웅 84.375, 2위 KSS해운 80.625, 공동 3위 계룡건설·KTis 80.0, 공동 5위 화신/NICE평가정보 77.5)를 확정했고 오늘 발표예요. 목표는 클릭 후 3~5단계 분석 10분 이내와 보수적 가치 기준 30% 이상(참고)을 통과한 5~15개 후보이고, 남은 일은 20거래일 유동성 데이터 연결, fs_div 확인, 4단계 본 구현과 배포예요.</p>
+    <p class="meta">작성일 2026-12-29 · 기준 자료: draft.md, topic.html 6번 성공 기준, agents-plan.md, V2 보고서 7종과 3-6B 최종 보고서, work/review.md, 리뷰 최종본, V4/out/summary.json·ranking.csv</p>
+  </header>
+
+  <div class="layout">
+    <div class="tab-side">
+      <div class="tablist" role="tablist" aria-label="현황판 항목">
+        <button class="tab" type="button" id="tab-1" role="tab" aria-selected="true" aria-controls="panel-1">1 과제 한 줄</button>
+        <button class="tab" type="button" id="tab-2" role="tab" aria-selected="false" aria-controls="panel-2">2 지금과 목표</button>
+        <button class="tab" type="button" id="tab-3" role="tab" aria-selected="false" aria-controls="panel-3">3 로드맵 (Day 2~6)</button>
+        <button class="tab" type="button" id="tab-4" role="tab" aria-selected="false" aria-controls="panel-4">4 막힌 것과 도움이 필요한 것</button>
+        <button class="tab" type="button" id="tab-5" role="tab" aria-selected="false" aria-controls="panel-5">5 결과물 링크</button>
+        
+      </div>
+    </div>
+
+    <div class="tabpanels">
+      <section class="tabpanel" id="panel-1" role="tabpanel" aria-labelledby="tab-1" tabindex="0">
+        <h2><span class="num">1</span>과제 한 줄</h2>
+        <div class="cards">
+          <div class="card">
+            <p class="card-label">과제 이름</p>
+            <p class="card-value">주식 종목 선정 루틴</p>
+          </div>
+          <div class="card">
+            <p class="card-label">담당</p>
+            <p class="card-value">이규빈</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="tabpanel" id="panel-2" role="tabpanel" aria-labelledby="tab-2" tabindex="0" hidden>
+        <h2><span class="num">2</span>지금과 목표</h2>
+        <div class="table-wrap">
+          <table>
+            <caption>지표별 지금 값과 목표 값, 재는 방법, 점수</caption>
+            <thead>
+              <tr>
+                <th scope="col">지표</th>
+                <th scope="col">지금 값</th>
+                <th scope="col">목표 값</th>
+                <th scope="col">재는 방법</th>
+                <th scope="col">점수</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">실행 시간</th>
+                <td data-label="지금 값">미측정(클릭 즉시 계산 구조)</td>
+                <td data-label="목표 값">클릭 후 3~5단계 분석 10분 이내</td>
+                <td data-label="재는 방법">클릭 후 분석 시작부터 완료까지 시간을 재서 10분 이내인지 확인</td>
+                <td data-label="점수"><span class="pill pill-pending">아직</span></td>
+              </tr>
+              <tr>
+                <th scope="row">추천 종목 수</th>
+                <td data-label="지금 값">V4 41개사 전원 득점(보류 0·제외 0·실패 0), TOP 5 확정(1위 대웅 84.375, 2위 KSS해운 80.625, 공동 3위 계룡건설·KTis 80.0, 공동 5위 화신/NICE평가정보 77.5). KOSPI 50개 프로토타입은 예비 후보 4·확정 0이에요.</td>
+                <td data-label="목표 값">0~6단계 목표를 통과한 뒤 보수적 가치 기준 30% 이상(참고)을 통과한 5~15개(5개보다 적어도 됨)</td>
+                <td data-label="재는 방법">단계별 후보 수와 최종 후보 수를 세고, 0개면 '없음' 표시 여부 확인</td>
+                <td data-label="점수"><span class="pill pill-ok">TOP 5 확정</span></td>
+              </tr>
+              <tr>
+                <th scope="row">단계별 후보 수</th>
+                <td data-label="지금 값">V4 41개사 최종 득점 집계 완료(보류 0·제외 0·실패 0, 전원 scoring_population=financial_records_complete). 0~2단계별 수는 아직 집계 전이에요.</td>
+                <td data-label="목표 값">0: 전체, 1: 1,000~1,500, 2: 300~500, 3: 100~150, 4: 30~50, 5: 5~15</td>
+                <td data-label="재는 방법">단계별 집계와 보류 사유 확인</td>
+                <td data-label="점수"><span class="pill pill-todo">0~2단계 미집계</span></td>
+              </tr>
+              <tr>
+                <th scope="row">근거 표시 항목</th>
+                <td data-label="지금 값">앱 결과 화면에 보수/기준/낙관 가치, 안전마진, 가정 3, 민감도, 리스크·출처, 한 줄 결론을 표시하는 구조는 유지돼요. V4 41개사 전원 득점 결과는 summary.json의 scores[].details에 지표별 값·백분위·가중치·기여도가 기록돼 있어요. TOP 5는 요약 문단에 확정돼 있고, 전체 순위는 ranking.csv에서 확인할 수 있어요.</td>
+                <td data-label="목표 값">보수적·기준·낙관 가치 범위, 핵심 가정 3개, 민감도, 리스크, 출처, 한 줄 결론</td>
+                <td data-label="재는 방법">추천 후보마다 항목이 모두 보이는지 확인</td>
+                <td data-label="점수"><span class="pill pill-pending">아직</span></td>
+              </tr>
+              <tr>
+                <th scope="row">근거 검증 가능성</th>
+                <td data-label="지금 값">V4 41개사는 financial_records_complete 기준으로 세 지표를 계산했어요. 기준일은 2026-12-24, 가중치는 가치 50%·수익성 25%·현금창출력 25%이고, 각 지표의 값·백분위·가중치·기여도는 summary.json의 scores[].details에 기록돼 있어요. 자료는 DART 재무제표와 KRX 시세를 사용하고, 연결재무제표 우선·별도재무제표 사용 시 사유 표기는 제약조건에 따라 구분해요. V2에서 확인한 99/99 시험·5개사 3/5 제외 일치는 유효 검증 이력으로 남아 있고, V4 본 평가는 별도 재검 없이 확정했어요.</td>
+                <td data-label="목표 값">당시 공시 기준, 재작성·정정 구분, 가정 변경 후 재계산</td>
+                <td data-label="재는 방법">출처와 계산 근거, 가정 변경 후 재계산 확인</td>
+                <td data-label="점수"><span class="pill pill-pending">아직</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="meta">점수는 평가 담당이 채점을 시작하기 전에는 ‘아직’으로 두었어요. V4 41개사 전원 득점·보류 0·제외 0·TOP 5 확정은 반영됐지만, 0~2단계별 수와 평가 점수는 아직 집계 전이에요.</p>
+      </section>
+
+      <section class="tabpanel" id="panel-3" role="tabpanel" aria-labelledby="tab-3" tabindex="0" hidden>
+        <h2><span class="num">3</span>로드맵 (Day 2~6)</h2>
+        <div class="table-wrap">
+          <table>
+            <caption>일차별 목표, 확인할 것, 상태</caption>
+            <thead>
+              <tr>
+                <th scope="col">일차</th>
+                <th scope="col">목표</th>
+                <th scope="col">확인할 것</th>
+                <th scope="col">상태</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Day 2</th>
+                <td data-label="목표">주제와 에이전트 팀</td>
+                <td data-label="확인할 것">agents-memo.txt 3항목<br>agents-plan.md 5줄·순서·요구사항 7가지<br>에이전트 5개·AGENTS.md 없음<br>draft.md·topic.html 7항목·숫자<br>index.html 5탭·로드맵 Day 2 완료</td>
+                <td data-label="상태"><span class="pill pill-ok">완료</span></td>
+              </tr>
+              <tr>
+                <th scope="row">Day 3</th>
+                <td data-label="목표">검수 단위로 나눠 맡기기</td>
+                <td data-label="확인할 것">대표 입력 1건의 수집→0~6단계→결과 화면 흐름과 모의 1건 근거 표시 확인<br>1단계 29/29·3단계 99/99·50개 프로토타입 50/50 확인<br>0개·오류·부분 성공·모바일 화면 확인(0개 분기는 아직)<br>0~2 배치/야간은 계획, 3~5는 클릭 계산인지 확인</td>
+                <td data-label="상태"><span class="pill pill-pending">진행</span></td>
+              </tr>
+              <tr>
+                <th scope="row">Day 4</th>
+                <td data-label="목표">채점하고 고치기</td>
+                <td data-label="확인할 것">3-1 수정과 49/49 시험, 5개사 3/5 최종 일치, 20개사 9보류/11제외 확인<br>2026-12-24 회귀 시험 99/99와 KOSPI 50개 프로토타입(재무 주의 3·제외 22·가격 대기 13·보류 8·예비 후보 4, 확정 0) 확인<br>평가 담당 채점과 규칙 일치, 2차 점수(아직)<br>같은 예시 데이터 두 결과 비교, index.html 탭 5개·내용 불변<br>4단계 KOSPI 50개 프로토타입 UI 완료(예비 4·확정 0), 4단계 본 구현은 예정</td>
+                <td data-label="상태"><span class="pill pill-ok">완료</span></td>
+              </tr>
+              <tr>
+                <th scope="row">Day 5</th>
+                <td data-label="목표">GitHub에 올리고 발표 준비</td>
+                <td data-label="확인할 것">GitHub 저장소 주소<br>발표 화면 2장<br>index.html 하나로 공유 가능한지<br>V4 41개사 전원 득점·보류 0·제외 0·TOP 5 확정 확인</td>
+                <td data-label="상태"><span class="pill pill-ok">완료</span></td>
+              </tr>
+              <tr>
+                <th scope="row">Day 6</th>
+                <td data-label="목표">발표</td>
+                <td data-label="확인할 것">7분 발표 구성·리허설<br>직접 시연·로드맵 설명<br>운영진 공지<br>2026-12-29 현황판 업데이트(TOP 5: 대웅·KSS해운·계룡건설·KTis·화신/NICE평가정보)</td>
+                <td data-label="상태"><span class="pill pill-pending">발표 중</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="meta">일정은 원본 프롬프트의 Day 2~6이고, 확인 항목은 실습 안내서의 일별 결과와 실습 ⑫·⑬을 참고했어요. 파일에 없는 내용은 ‘아직’으로 두었어요.</p>
+        <p class="meta">V2에서 99/99 시험과 KOSPI 50개 프로토타입 최종 분류(재무 주의 3·제외 22·가격 대기 13·보류 8·예비 후보 4, 확정 0)까지 마쳤고, 2026-12-28 Day 5 GitHub 업로드 준비, 2026-12-29 Day 6 V4 41개사 전원 득점·보류 0·제외 0·TOP 5 확정까지 반영했어요. 점수와 0~2단계별 후보 수는 평가·집계 전이라 '아직'이에요.</p>
+        <p class="meta">공통 확인: 5개 탭 순서(1 과제 한 줄~5 결과물 링크), 외부 라이브러리 없는 index.html 한 파일, topic.html에 없는 숫자만 ‘아직’, 평가 담당의 탭·숫자 확인, 상태 색 구분.</p>
+      </section>
+
+      <section class="tabpanel" id="panel-4" role="tabpanel" aria-labelledby="tab-4" tabindex="0" hidden>
+        <h2><span class="num">4</span>막힌 것과 도움이 필요한 것</h2>
+        <ul class="plain">
+          <li><span class="k">막힌 것</span><span class="v">없음</span></li>
+          <li><span class="k">도움이 필요한 것</span><span class="v">금융·지주·리츠 전용 평가 규칙, 포함 범위 확정, 20거래일 KRX 거래대금 연결, 2025 비교값·재작성 근거 원문 확인, 평가 담당 채점과 규칙 일치, 발표 진행</span></li>
+        </ul>
+      </section>
+
+      <section class="tabpanel" id="panel-5" role="tabpanel" aria-labelledby="tab-5" tabindex="0" hidden>
+        <h2><span class="num">5</span>결과물 링크</h2>
+        <ul class="links">
+          <li>
+            <a href="draft.md">draft.md</a>
+            <span class="desc">최종 플랜이에요(목표·단계별 후보·가치·안전마진·성공 기준).</span>
+          </li>
+          <li>
+            <a href="topic.html">topic.html</a>
+            <span class="desc">주제 정리 페이지예요(사용자·목적·입력·출력·제약·성공 기준·제외 범위·별첨).</span>
+          </li>
+          <li>
+            <a href="stock-agent-final.html">stock-agent-final.html</a>
+            <span class="desc">최종 앱 화면이에요(자동 수집·CSV·분석 실행·5단계 후보·계산 기록).</span>
+          </li>
+          <li>
+            <a href="final-review.html">final-review.html</a>
+            <span class="desc">구현 점검본이에요(데이터·계산·실행의 수정과 검증 순서).</span>
+          </li>
+          <li>
+            <a href="prototype.html">prototype.html</a>
+            <span class="desc">모의 데이터 프로토타입이에요(0~6단계와 5단계 후보 예시).</span>
+          </li>
+          <li>
+            <a href="server.pl">server.pl</a>
+            <span class="desc">로컬 서버예요(`/`에서 화면, `/api/collect`에서 수집).</span>
+          </li>
+          <li>
+            <a href="agents-plan.md">agents-plan.md</a>
+            <span class="desc">에이전트 계획표예요(역할·일정·규칙·최종 반영).</span>
+          </li>
+          <li>
+            <a href="V2/step1-report.html">V2/step1-report.html</a>
+            <span class="desc">1단계 29/29 통과예요(TC-01/02는 6단계 이관).</span>
+          </li>
+          <li>
+            <a href="V2/step2-report.html">V2/step2-report.html</a>
+            <span class="desc">2단계 19/19 모의 시험 통과예요(실제 API 연동은 미실행).</span>
+          </li>
+          <li>
+            <a href="V2/step3-report.html">V2/step3-report.html</a>
+            <span class="desc">3단계 18/18 통과예요.</span>
+          </li>
+          <li>
+            <a href="V2/step3-6B-final-report.html">V2/step3-6B-final-report.html</a>
+            <span class="desc">50개 기업 최종 분류(재무 주의 3·제외 22·가격 대기 13·보류 8·예비 후보 4, 확정 0)와 99/99 시험 결과예요.</span>
+          </li>
+          <li>
+            <a href="V2/step3-6B-tests.json">V2/step3-6B-tests.json</a>
+            <span class="desc">99개 시험 실행 기록이에요(통과 99·실패 0·미실행 0).</span>
+          </li>
+          <li>
+            <a href="V2/diagnosis-3-1-report.html">V2/diagnosis-3-1-report.html</a>
+            <span class="desc">3-1 5개사 원인 분석이에요.</span>
+          </li>
+          <li>
+            <a href="V2/step3-fix-report.html">V2/step3-fix-report.html</a>
+            <span class="desc">3-1 수정과 49/49 시험 결과예요.</span>
+          </li>
+          <li>
+            <a href="V2/integration-report-fixed.html">V2/integration-report-fixed.html</a>
+            <span class="desc">20개사 통합 결과예요(보류 9·제외 11).</span>
+          </li>
+          <li>
+            <a href="V2/real-collection-report.html">V2/real-collection-report.html</a>
+            <span class="desc">실제 KRX/DART 수집과 삼성전자 검산이에요.</span>
+          </li>
+          <li>
+            <a href="app/index.html">app/index.html</a>
+            <span class="desc">결과 화면이에요(모의 1건 검증).</span>
+          </li>
+          <li>
+            <a href="V2/acceptance-tests-revised.md">V2/acceptance-tests-revised.md</a>
+            <span class="desc">인수 시험 기준이에요.</span>
+          </li>
+          <li>
+            <a href="V2/development-plan-revised.md">V2/development-plan-revised.md</a>
+            <span class="desc">개발 계획 수정안이에요.</span>
+          </li>
+          <li>
+            <a href="V4/out/summary.json">V4/out/summary.json</a>
+            <span class="desc">V4 41개사 평가 결과예요(전원 득점·보류 0·제외 0, 기준일 2026-12-24).</span>
+          </li>
+          <li>
+            <a href="V4/out/ranking.csv">V4/out/ranking.csv</a>
+            <span class="desc">V4 전체 41개사 순위예요(TOP 5: 대웅·KSS해운·계룡건설·KTis·화신/NICE평가정보).</span>
+          </li>
+          <li>
+            <a href="https://github.com/Lgyubin/my-agent">GitHub 저장소</a>
+            <span class="desc">코드 저장소예요.</span>
+          </li>
+          <li>
+            <a href="https://Lgyubin.github.io/my-agent/">공개 주소</a>
+            <span class="desc">배포된 페이지예요.</span>
+          </li>
+          <li>
+            <a href="https://Lgyubin.github.io/my-agent/app/">결과 화면</a>
+            <span class="desc">앱 결과 화면이에요.</span>
+          </li>
+        </ul>
+      </section>
+    </div>
+  </div>
+
+  <p class="foot">외부 라이브러리·폰트·이미지 없이 HTML과 CSS만으로 만든 자립형 페이지예요.</p>
+</main>
+
+<script>
+  (function () {
+    var tablist = document.querySelector('[role="tablist"]');
+    var tabs = Array.prototype.slice.call(tablist.querySelectorAll('[role="tab"]'));
+    var panels = tabs.map(function (tab) {
+      return document.getElementById(tab.getAttribute('aria-controls'));
+    });
+
+    function activate(index, moveFocus) {
+      tabs.forEach(function (tab, i) {
+        var selected = i === index;
+        tab.setAttribute('aria-selected', selected ? 'true' : 'false');
+        tab.tabIndex = selected ? 0 : -1;
+        panels[i].hidden = !selected;
+      });
+      if (moveFocus) {
+        tabs[index].focus();
+      }
+    }
+
+    tabs.forEach(function (tab, i) {
+      tab.addEventListener('click', function () {
+        activate(i, false);
+      });
+
+      tab.addEventListener('keydown', function (event) {
+        var next = null;
+        if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
+          next = (i + 1) % tabs.length;
+        } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
+          next = (i - 1 + tabs.length) % tabs.length;
+        } else if (event.key === 'Home') {
+          next = 0;
+        } else if (event.key === 'End') {
+          next = tabs.length - 1;
+        } else {
+          return;
+        }
+        event.preventDefault();
+        activate(next, true);
+      });
+    });
+
+    document.querySelectorAll('.tabpanel td, .tabpanel th').forEach(function (cell) {
+      if (/^[0-9][0-9.,]*$/.test(cell.textContent.trim())) {
+        cell.classList.add('num');
+      }
+    });
+  })();
+</script>
+</body>
+</html>
