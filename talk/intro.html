@@ -22,7 +22,6 @@
     font-size: 24px;
     line-height: 1.5;
     word-break: keep-all;
-    line-break: strict;
     scroll-behavior: smooth;
   }
 
@@ -37,16 +36,16 @@
   main {
     max-width: 1280px;
     margin: 0 auto;
-    padding: 28px 44px 32px;
+    padding: 20px 44px 16px;
     display: flex;
     flex-direction: column;
     gap: 0;
   }
 
-  /* ── 상단 브랜드 · 제목 ── */
+  /* ── 상단: 브랜드 + 제목 + 부제목 ── */
   header.intro-head {
-    padding-bottom: 18px;
-    margin-bottom: 20px;
+    padding-bottom: 12px;
+    margin-bottom: 14px;
     border-bottom: 1px solid var(--line);
   }
 
@@ -54,12 +53,12 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    margin-bottom: 14px;
+    margin-bottom: 10px;
   }
 
   .brand-mark {
-    width: 36px;
-    height: 36px;
+    width: 32px;
+    height: 32px;
     border-radius: 8px;
     background: var(--accent);
     display: flex;
@@ -69,10 +68,11 @@
   }
 
   .brand-mark span {
-    font-size: 20px;
+    font-size: 24px;
     font-weight: 800;
     color: #0f1722;
     letter-spacing: -0.02em;
+    line-height: 1;
   }
 
   .brand-name {
@@ -80,22 +80,24 @@
     font-weight: 700;
     color: var(--accent);
     letter-spacing: 0.04em;
+    white-space: nowrap;
   }
 
   h1.title {
-    font-size: 52px;
+    font-size: 48px;
     font-weight: 800;
-    line-height: 1.25;
+    line-height: 1.2;
     letter-spacing: -0.025em;
     color: var(--ink);
-    margin-bottom: 10px;
+    margin-bottom: 6px;
+    text-wrap: balance;
   }
 
   .tagline {
     font-size: 24px;
     color: var(--muted);
-    line-height: 1.55;
-    max-width: 820px;
+    line-height: 1.5;
+    max-width: 860px;
   }
 
   .tagline strong {
@@ -107,14 +109,14 @@
   .main-grid {
     display: grid;
     grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.24fr);
-    gap: 20px;
+    gap: 16px;
     align-items: start;
   }
 
   .col {
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 12px;
   }
 
   /* ── 카드 ── */
@@ -122,14 +124,14 @@
     background: var(--panel);
     border: 1px solid var(--line);
     border-radius: 10px;
-    padding: 18px 22px;
+    padding: 16px 20px;
   }
 
   .card h2 {
-    font-size: 30px;
+    font-size: 28px;
     font-weight: 700;
     color: var(--accent);
-    margin-bottom: 10px;
+    margin-bottom: 8px;
     letter-spacing: 0.03em;
     line-height: 1.4;
   }
@@ -138,7 +140,7 @@
     font-size: 26px;
     line-height: 1.55;
     color: var(--ink);
-    margin-bottom: 6px;
+    margin-bottom: 4px;
   }
 
   .card p:last-child { margin-bottom: 0; }
@@ -148,45 +150,45 @@
     color: var(--ink);
   }
 
-  .card .list {
+  .card ul {
     margin: 0;
     padding: 0;
     list-style: none;
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 4px;
   }
 
-  .card .list li {
+  .card ul li {
     font-size: 26px;
     line-height: 1.55;
     color: var(--ink);
-    padding-left: 22px;
+    padding-left: 20px;
     position: relative;
   }
 
-  .card .list li::before {
+  .card ul li::before {
     content: "·";
     position: absolute;
-    left: 4px;
+    left: 2px;
     top: 0;
     color: var(--accent);
     font-size: 28px;
     line-height: 1.55;
   }
 
-  /* ── 오른쪽: 핵심 숫자 + 표 ── */
+  /* ── 오른쪽: 핵심 숫자 + 기준 표 ── */
   .numbers {
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 12px;
   }
 
   .hero {
     background: var(--panel-2);
     border: 1px solid var(--line);
     border-radius: 10px;
-    padding: 18px 22px;
+    padding: 14px 20px;
     text-align: center;
   }
 
@@ -195,19 +197,19 @@
     font-weight: 700;
     color: var(--muted);
     letter-spacing: 0.06em;
-    margin-bottom: 4px;
+    margin-bottom: 2px;
   }
 
   .hero-row {
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 14px;
-    margin-top: 4px;
+    gap: 12px;
+    margin-top: 2px;
   }
 
   .hero-now {
-    font-size: 64px;
+    font-size: 60px;
     font-weight: 800;
     color: var(--muted);
     letter-spacing: -0.02em;
@@ -216,7 +218,7 @@
   }
 
   .hero-arrow {
-    font-size: 40px;
+    font-size: 36px;
     font-weight: 700;
     color: var(--accent);
     line-height: 1;
@@ -224,7 +226,7 @@
   }
 
   .hero-goal {
-    font-size: 64px;
+    font-size: 60px;
     font-weight: 800;
     color: var(--accent);
     letter-spacing: -0.02em;
@@ -235,7 +237,7 @@
   .hero-sub {
     font-size: 24px;
     color: var(--muted);
-    margin-top: 8px;
+    margin-top: 6px;
     line-height: 1.4;
   }
 
@@ -243,7 +245,7 @@
     background: var(--panel);
     border: 1px solid var(--line);
     border-radius: 10px;
-    padding: 16px 20px 14px;
+    padding: 14px 18px 12px;
     flex: 1 1 auto;
   }
 
@@ -251,7 +253,7 @@
     font-size: 28px;
     font-weight: 700;
     color: var(--accent);
-    margin-bottom: 10px;
+    margin-bottom: 8px;
     letter-spacing: 0.03em;
     line-height: 1.4;
   }
@@ -261,20 +263,20 @@
     border-collapse: collapse;
     table-layout: fixed;
     font-size: 24px;
-    line-height: 1.4;
+    line-height: 1.45;
   }
 
-  .criteria colgroup col:nth-child(1) { width: 22%; }
-  .criteria colgroup col:nth-child(2) { width: 26%; }
-  .criteria colgroup col:nth-child(3) { width: 52%; }
+  .criteria colgroup col:nth-child(1) { width: 32%; }
+  .criteria colgroup col:nth-child(2) { width: 18%; }
+  .criteria colgroup col:nth-child(3) { width: 50%; }
 
   .criteria th, .criteria td {
-    padding: 9px 12px;
+    padding: 8px 10px;
     border-top: 1px solid var(--line);
     text-align: left;
     vertical-align: top;
     word-break: keep-all;
-    line-break: strict;
+    overflow-wrap: break-word;
   }
 
   .criteria thead th {
@@ -285,15 +287,15 @@
     font-weight: 700;
     color: var(--muted);
     letter-spacing: 0.04em;
-    padding-bottom: 10px;
+    padding-bottom: 9px;
   }
 
   .criteria tbody th {
     background: var(--panel-2);
     font-weight: 700;
     color: var(--ink);
-    white-space: nowrap;
-    padding-top: 10px;
+    padding-top: 9px;
+    line-height: 1.45;
   }
 
   .criteria tbody tr:nth-child(even) td {
@@ -303,35 +305,15 @@
   .criteria td.now {
     color: var(--muted);
     font-weight: 700;
-    white-space: nowrap;
-    padding-top: 10px;
+    padding-top: 9px;
+    line-height: 1.45;
   }
 
   .criteria td.target {
     color: var(--accent);
     font-weight: 700;
-    padding-top: 10px;
-  }
-
-  .criteria .note {
-    display: block;
-    margin-top: 2px;
-    font-weight: 400;
-    color: var(--muted);
-    font-size: 22px;
-    line-height: 1.35;
-  }
-
-  /* ── 푸터 ── */
-  footer.intro-foot {
-    margin-top: 16px;
-    padding-top: 12px;
-    border-top: 1px solid var(--line);
-    font-size: 24px;
-    color: var(--muted);
-    text-align: center;
-    letter-spacing: 0.02em;
-    line-height: 1.4;
+    padding-top: 9px;
+    line-height: 1.45;
   }
 </style>
 </head>
@@ -342,7 +324,7 @@
       <div class="brand-mark"><span>SQ</span></div>
       <p class="brand-name">Solar Quant</p>
     </div>
-    <h1 class="title">어떤 기업부터<br>살펴봐야 할까요?</h1>
+    <h1 class="title">어떤 기업부터 살펴봐야 할까요?</h1>
     <p class="tagline">
       재무제표와 공시를 분석해 투자 후보를 찾아주는<br>
       <strong>개인 투자자용 AI 에이전트</strong>
@@ -359,12 +341,11 @@
 
       <div class="card">
         <h2>지금 불편한 점</h2>
-        <ul class="list">
-          <li>기업별 <span class="strong">재무제표와 공시</span>를 직접 확인해야 해요</li>
-          <li>여러 기업의 <span class="strong">재무지표와 시세</span>를 반복해서 비교해야 해요</li>
-          <li>투자 후보를 찾는 데 <span class="strong">한 번에 약 30분</span>이 걸려요</li>
+        <ul>
+          <li>기업별 <span class="strong">재무제표와 공시</span>를 직접 확인</li>
+          <li>여러 기업의 <span class="strong">재무지표와 시세</span>를 반복 비교</li>
+          <li>투자 후보를 찾는 데 <span class="strong">한 번에 약 30분</span> 소요</li>
         </ul>
-        <p style="margin-top:4px">반복되는 자료 수집과 비교를 자동화해<br><span class="strong">종목 탐색 시간을 단축</span>하는 것이 목표예요.</p>
       </div>
     </div>
 
@@ -396,17 +377,17 @@
             <tbody>
               <tr>
                 <th scope="row">후보 비교 항목</th>
-                <td class="now">아직<span class="note">측정 전</span></td>
+                <td class="now">아직</td>
                 <td class="target">재무지표 3개 + 종합점수 1개</td>
               </tr>
               <tr>
                 <th scope="row">점수 계산 근거</th>
-                <td class="now">아직<span class="note">측정 전</span></td>
+                <td class="now">아직</td>
                 <td class="target">지표 3개 모두 재계산 가능</td>
               </tr>
               <tr>
                 <th scope="row">공시 근거 확인</th>
-                <td class="now">아직<span class="note">측정 전</span></td>
+                <td class="now">아직</td>
                 <td class="target">원문 연결 누락 0건</td>
               </tr>
             </tbody>
@@ -415,10 +396,6 @@
       </div>
     </div>
   </div>
-
-  <footer class="intro-foot">
-    개인 투자자의 종목 탐색을 돕는 AI 에이전트, Solar Quant
-  </footer>
 </main>
 </body>
 </html>
